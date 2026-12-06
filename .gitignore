@@ -1,2 +1,10 @@
 *.env
 /**/*_gen.go
+
+# Coach notes
+RUNBOOK.md
+PROGRESS.md
+NAMING.md
+
+# Downloaded data used only for analysis
+data/
