@@ -3,10 +3,6 @@ package commands
 import (
 	"context"
 	"fmt"
-	"slices"
-
-	"github.com/cheezecakee/logr"
-
 	"github.com/fitrkr/atlas/internal/core/domain/exercise"
 )
 
@@ -16,10 +12,9 @@ type ExerciseRelation interface {
 }
 
 type ExerciseBuilder struct {
-	ctx         context.Context
-	exerciseID  *int
-	equipmentID *int
-	relations   []ExerciseRelation
+	ctx        context.Context
+	exerciseID *int
+	relations  []ExerciseRelation
 }
 
 func NewExerciseBuilder(ctx context.Context, exerciseID int) *ExerciseBuilder {
@@ -42,23 +37,6 @@ func (b *ExerciseBuilder) WithMuscles(add []MuscleReq, remove []int) *ExerciseBu
 	b.relations = append(b.relations, &MuscleRelation{
 		ToAdd:    add,
 		ToRemove: remove,
-	})
-	return b
-}
-
-func (b *ExerciseBuilder) WithCategories(add []int, remove []int) *ExerciseBuilder {
-	b.relations = append(b.relations, &CategoryRelation{
-		ToAdd:    add,
-		ToRemove: remove,
-	})
-	return b
-}
-
-func (b *ExerciseBuilder) WithAttachments(add []int, remove []int) *ExerciseBuilder {
-	b.relations = append(b.relations, &AttachmentRelation{
-		ToAdd:       add,
-		ToRemove:    remove,
-		equipmentID: b.equipmentID,
 	})
 	return b
 }
@@ -152,79 +130,4 @@ func (r *MuscleRelation) Remove(ctx context.Context) error {
 		return nil
 	}
 	return write.Exercise.Muscle.Delete(ctx, r.ToRemove)
-}
-
-type CategoryRelation struct {
-	ToAdd    []int
-	ToRemove []int
-}
-
-func (r *CategoryRelation) Add(ctx context.Context, exerciseID int) error {
-	if len(r.ToAdd) == 0 {
-		return nil
-	}
-
-	var categories []exercise.ExerciseCategory
-	for _, categoryID := range r.ToAdd {
-		category, err := exercise.NewExerciseCategory(exerciseID, categoryID)
-		if err != nil {
-			return fmt.Errorf("failed to create exercise category: %w", err)
-		}
-		categories = append(categories, category)
-	}
-
-	return write.Exercise.Category.Add(ctx, categories)
-}
-
-func (r *CategoryRelation) Remove(ctx context.Context) error {
-	if len(r.ToRemove) == 0 {
-		return nil
-	}
-	return write.Exercise.Category.Delete(ctx, r.ToRemove)
-}
-
-type AttachmentRelation struct {
-	ToAdd       []int
-	ToRemove    []int
-	equipmentID *int
-}
-
-func (r *AttachmentRelation) Add(ctx context.Context, exerciseID int) error {
-	if len(r.ToAdd) == 0 || r.equipmentID == nil {
-		return nil
-	}
-
-	var eqAttachments []int
-	// Check if attachment selected is compatible with equipment
-	equipmentAttachments, err := read.Equipment.Attachment.GetByEquipmentID(ctx, *r.equipmentID)
-	if err != nil {
-		return fmt.Errorf("failed to read equipment attachment: %w", err)
-	}
-
-	for _, i := range equipmentAttachments {
-		eqAttachments = append(eqAttachments, i.AttachmentID)
-	}
-
-	var attachments []exercise.ExerciseAttachment
-	for _, attachmentID := range r.ToAdd {
-		if !slices.Contains(eqAttachments, attachmentID) {
-			logr.Get().Infof("attachment not compatible with equipment %d:%d", attachmentID, *r.equipmentID)
-			continue
-		}
-
-		attachment, err := exercise.NewExerciseAttachment(exerciseID, &attachmentID)
-		if err != nil {
-			return fmt.Errorf("failed to create exercise attachment: %w", err)
-		}
-		attachments = append(attachments, *attachment)
-	}
-
-	return write.Exercise.Attachment.Add(ctx, attachments)
-}
-
-func (r *AttachmentRelation) Remove(ctx context.Context) error {
-	if len(r.ToRemove) == 0 {
-		return nil
-	}
-	return write.Exercise.Attachment.Delete(ctx, r.ToRemove)
 }

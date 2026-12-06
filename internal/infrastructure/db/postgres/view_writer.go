@@ -22,28 +22,17 @@ func newViewWriter(db *sql.DB) *ViewWriter {
 
 const CreateView = `
 	INSERT INTO exercise_view (
-		id, name, description, difficulty, position, 
-		alias, equipment, muscle, category,
+		id, name, description, position, 
+		alias, muscle,
 		created_at, updated_at, deleted_at, purge_at
-	) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+	) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 	RETURNING id
 `
 
 func (w *ViewWriter) Add(ctx context.Context, v view.View) (int, error) {
 	var id int
 
-	// Marshal complex types to JSON
-	equipmentJSON, err := json.Marshal(v.Equipment)
-	if err != nil {
-		return 0, err
-	}
-
 	muscleJSON, err := json.Marshal(v.MuscleGroup)
-	if err != nil {
-		return 0, err
-	}
-
-	categoryJSON, err := json.Marshal(v.Category)
 	if err != nil {
 		return 0, err
 	}
@@ -55,12 +44,9 @@ func (w *ViewWriter) Add(ctx context.Context, v view.View) (int, error) {
 			v.ID,
 			v.Name,
 			v.Description,
-			v.Difficulty,
 			v.Position,
 			pq.Array(v.Alias),
-			equipmentJSON,
 			muscleJSON,
-			categoryJSON,
 			v.CreatedAt,
 			v.UpdatedAt,
 			v.DeletedAt,
@@ -84,31 +70,17 @@ const UpdateView = `
 	UPDATE exercise_view
 	SET name = $2,
 		description = $3,
-		difficulty = $4,
-		position = $5,
-		alias = $6,
-		equipment = $7,
-		muscle = $8,
-		category = $9,
-		updated_at = $10,
-		deleted_at = $11,
-		purge_at = $12
+		position = $4,
+		alias = $5,
+		muscle = $6,
+		updated_at = $7,
+		deleted_at = $8,
+		purge_at = $9
 	WHERE id = $1 AND deleted_at IS NULL
 `
 
 func (w *ViewWriter) Update(ctx context.Context, v view.View) error {
-	// Marshal complex types to JSON
-	equipmentJSON, err := json.Marshal(v.Equipment)
-	if err != nil {
-		return err
-	}
-
 	muscleJSON, err := json.Marshal(v.MuscleGroup)
-	if err != nil {
-		return err
-	}
-
-	categoryJSON, err := json.Marshal(v.Category)
 	if err != nil {
 		return err
 	}
@@ -120,12 +92,9 @@ func (w *ViewWriter) Update(ctx context.Context, v view.View) error {
 			v.ID,
 			v.Name,
 			v.Description,
-			v.Difficulty,
 			v.Position,
 			pq.Array(v.Alias),
-			equipmentJSON,
 			muscleJSON,
-			categoryJSON,
 			v.UpdatedAt,
 			v.DeletedAt,
 			v.PurgeAt,

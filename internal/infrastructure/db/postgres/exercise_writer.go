@@ -19,8 +19,8 @@ func newExerciseWriter(db *sql.DB) *ExerciseWriter {
 }
 
 const CreateExercise = `
-	INSERT INTO exercise (name, description, difficulty, position, equipment_id, created_at, updated_at) 
-	VALUES ($1, $2, $3, $4, $5, $6, $7)
+	INSERT INTO exercise (name, description, position, created_at, updated_at) 
+	VALUES ($1, $2, $3, $4, $5)
 	RETURNING id
 `
 
@@ -32,9 +32,7 @@ func (w *ExerciseWriter) Add(ctx context.Context, ex exercise.Exercise) (exercis
 			CreateExercise,
 			ex.Name,
 			ex.Description,
-			ex.Difficulty,
 			ex.Position,
-			ex.EquipmentID,
 			ex.CreatedAt,
 			ex.UpdatedAt,
 		).Scan(&ex.ID)
@@ -56,10 +54,8 @@ const UpdateExercise = `
 	UPDATE exercise
 	SET name = $2, 
 		description = $3,
-		difficulty = $4,
-		position = $5,
-		equipment_id = $6,
-		updated_at = $7
+		position = $4,
+		updated_at = $5
 	WHERE id = $1 AND deleted_at IS NULL
 `
 
@@ -71,9 +67,7 @@ func (w *ExerciseWriter) Update(ctx context.Context, ex exercise.Exercise) (exer
 			ex.ID,
 			ex.Name,
 			ex.Description,
-			ex.Difficulty,
 			ex.Position,
-			ex.EquipmentID,
 			ex.UpdatedAt,
 		)
 		if err != nil {

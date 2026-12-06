@@ -2,45 +2,25 @@
 package ports
 
 type Write struct {
-	Exercise   ExerciseWriteGroup
-	Equipment  EquipmentWriteGroup
-	Attachment AttachmentWrite
-	Muscle     MuscleWrite
-	Category   CategoryWrite
-	View       ViewWrite
+	Exercise ExerciseWriteGroup
+	Muscle   MuscleWrite
+	View     ViewWrite
 }
 
 type Read struct {
-	Exercise   ExerciseReadGroup
-	Equipment  EquipmentReadGroup
-	Attachment AttachmentRead
-	Muscle     MuscleRead
-	Category   CategoryRead
-	View       ViewRead
-}
-
-type EquipmentWriteGroup struct {
-	EquipmentWrite
-	Attachment EquipmentAttachmentWrite
-}
-
-type EquipmentReadGroup struct {
-	EquipmentRead
-	Attachment EquipmentAttachmentRead
+	Exercise ExerciseReadGroup
+	Muscle   MuscleRead
+	View     ViewRead
 }
 
 type ExerciseWriteGroup struct {
 	ExerciseWrite
-	Alias      ExerciseAliasWrite
-	Attachment ExerciseAttachmentWrite
-	Muscle     ExerciseMuscleWrite
-	Category   ExerciseCategoryWrite
+	Alias  ExerciseAliasWrite
+	Muscle ExerciseMuscleWrite
 }
 
 type ExerciseReadGroup struct {
 	ExerciseRead
-	Alias      ExerciseAliasRead
-	Attachment ExerciseAttachmentRead
-	Muscle     ExerciseMuscleRead
-	Category   ExerciseCategoryRead
+	Alias  ExerciseAliasRead
+	Muscle ExerciseMuscleRead
 }

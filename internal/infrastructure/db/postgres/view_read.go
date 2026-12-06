@@ -21,8 +21,8 @@ func newViewReader(db *sql.DB) *ViewReader {
 
 const GetViewByID = `
 	SELECT 
-		id, name, description, difficulty, position,
-		alias, equipment, muscle, category,
+		id, name, description, position,
+		alias, muscle,
 		created_at, updated_at, deleted_at, purge_at
 	FROM exercise_view
 	WHERE id = $1 AND deleted_at IS NULL
@@ -30,22 +30,17 @@ const GetViewByID = `
 
 func (r *ViewReader) GetByID(ctx context.Context, id int) (*view.View, error) {
 	var (
-		v             view.View
-		equipmentJSON []byte
-		muscleJSON    []byte
-		categoryJSON  []byte
+		v          view.View
+		muscleJSON []byte
 	)
 
 	err := r.db.QueryRowContext(ctx, GetViewByID, id).Scan(
 		&v.ID,
 		&v.Name,
 		&v.Description,
-		&v.Difficulty,
 		&v.Position,
 		pq.Array(&v.Alias),
-		&equipmentJSON,
 		&muscleJSON,
-		&categoryJSON,
 		&v.CreatedAt,
 		&v.UpdatedAt,
 		&v.DeletedAt,
@@ -59,15 +54,7 @@ func (r *ViewReader) GetByID(ctx context.Context, id int) (*view.View, error) {
 	}
 
 	// Unmarshal JSONB fields
-	if err := json.Unmarshal(equipmentJSON, &v.Equipment); err != nil {
-		return nil, err
-	}
-
 	if err := json.Unmarshal(muscleJSON, &v.MuscleGroup); err != nil {
-		return nil, err
-	}
-
-	if err := json.Unmarshal(categoryJSON, &v.Category); err != nil {
 		return nil, err
 	}
 
@@ -76,8 +63,8 @@ func (r *ViewReader) GetByID(ctx context.Context, id int) (*view.View, error) {
 
 const GetAllViews = `
 	SELECT 
-		id, name, description, difficulty, position,
-		alias, equipment, muscle, category,
+		id, name, description, position,
+		alias, muscle,
 		created_at, updated_at, deleted_at, purge_at
 	FROM exercise_view
 	WHERE deleted_at IS NULL
@@ -95,20 +82,15 @@ func (r *ViewReader) GetAll(ctx context.Context) ([]*view.View, error) {
 
 	for rows.Next() {
 		var v view.View
-		var equipmentJSON []byte
 		var muscleJSON []byte
-		var categoryJSON []byte
 
 		err := rows.Scan(
 			&v.ID,
 			&v.Name,
 			&v.Description,
-			&v.Difficulty,
 			&v.Position,
 			pq.Array(&v.Alias),
-			&equipmentJSON,
 			&muscleJSON,
-			&categoryJSON,
 			&v.CreatedAt,
 			&v.UpdatedAt,
 			&v.DeletedAt,
@@ -119,15 +101,7 @@ func (r *ViewReader) GetAll(ctx context.Context) ([]*view.View, error) {
 		}
 
 		// Unmarshal JSONB fields
-		if err := json.Unmarshal(equipmentJSON, &v.Equipment); err != nil {
-			return nil, err
-		}
-
 		if err := json.Unmarshal(muscleJSON, &v.MuscleGroup); err != nil {
-			return nil, err
-		}
-
-		if err := json.Unmarshal(categoryJSON, &v.Category); err != nil {
 			return nil, err
 		}
 

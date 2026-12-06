@@ -20,14 +20,9 @@ type CreateMuscle struct {
 type CreateExerciseCommand struct {
 	Name        string        `json:"name"`
 	Description string        `json:"description"`
-	Difficulty  string        `json:"difficulty"`
 	Position    string        `json:"position"`
-	Type        string        `json:"type"`
-	EquipmentID *int          `json:"equipment_id,omitempty"`
 	Aliases     *CreateAlias  `json:"aliases,omitempty"`
 	Muscles     *CreateMuscle `json:"muscles,omitempty"`
-	Categories  []int         `json:"categories,omitempty"`
-	Attachments []int         `json:"attachments,omitempty"`
 }
 
 type CreateExerciseResp struct {
@@ -50,12 +45,6 @@ func (cmd *CreateExerciseCommand) Handle(ctx context.Context) (any, error) {
 		return nil, ports.ErrDuplicateExercise
 	}
 
-	// Validate difficulty
-	difficulty, err := exercise.NewDifficulty(cmd.Difficulty)
-	if err != nil {
-		return CreateExerciseResp{}, exercise.ErrInvalidDifficulty
-	}
-
 	// Validate body position
 	position, err := exercise.NewBodyPosition(cmd.Position)
 	if err != nil {
@@ -63,18 +52,9 @@ func (cmd *CreateExerciseCommand) Handle(ctx context.Context) (any, error) {
 	}
 
 	// Create Exercise
-	ex, err := exercise.New(name, cmd.Description, difficulty.ToString(), position.ToString())
+	ex, err := exercise.New(name, cmd.Description, position.ToString())
 	if err != nil {
 		return CreateExerciseResp{}, fmt.Errorf("failed to create new exercise: %w", err)
-	}
-
-	// Validate equipment if provided
-	if cmd.EquipmentID != nil {
-		equipment, err := read.Equipment.GetByID(ctx, *cmd.EquipmentID)
-		if err != nil {
-			return CreateExerciseResp{}, fmt.Errorf("failed to read equipment %d: %w", *cmd.EquipmentID, err)
-		}
-		ex.EquipmentID = equipment.ID
 	}
 
 	// Add exercise to DB and get exercise back
@@ -93,24 +73,12 @@ func (cmd *CreateExerciseCommand) Handle(ctx context.Context) (any, error) {
 func (cmd *CreateExerciseCommand) build(ctx context.Context, exerciseID int) error {
 	builder := NewExerciseBuilder(ctx, exerciseID)
 
-	if cmd.EquipmentID != nil {
-		builder.equipmentID = cmd.EquipmentID
-	}
-
 	if cmd.Aliases != nil {
 		builder.WithAlias(cmd.Aliases.Add, nil)
 	}
 
 	if cmd.Muscles != nil {
 		builder.WithMuscles(cmd.Muscles.Add, nil)
-	}
-
-	if cmd.Categories != nil {
-		builder.WithCategories(cmd.Categories, nil)
-	}
-
-	if cmd.Attachments != nil {
-		builder.WithAttachments(cmd.Attachments, nil)
 	}
 
 	if err := builder.Execute(); err != nil {

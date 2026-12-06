@@ -21,17 +21,7 @@ func (cmd *BuildViewCommand) Handle(ctx context.Context) (any, error) {
 		return nil, err
 	}
 
-	equipment, err := cmd.BuildEquipment(ctx, ex.EquipmentID)
-	if err != nil {
-		return nil, err
-	}
-
 	muscles, err := cmd.BuildMuscle(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	categories, err := cmd.BuildCategory(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -42,9 +32,7 @@ func (cmd *BuildViewCommand) Handle(ctx context.Context) (any, error) {
 	}
 
 	v := NewViewBuilder(ex).
-		WithEquipment(equipment).
 		WithMuscles(muscles).
-		WithCategory(categories).
 		WithAliases(aliases).
 		Build()
 
@@ -74,7 +62,6 @@ func NewViewBuilder(ex *exercise.Exercise) *ViewBuilder {
 			ID:          *ex.ID,
 			Name:        ex.Name,
 			Description: *ex.Description,
-			Difficulty:  ex.Difficulty,
 			Position:    ex.Position,
 			CreatedAt:   ex.CreatedAt,
 			UpdatedAt:   ex.UpdatedAt,
@@ -93,60 +80,9 @@ func (b *ViewBuilder) WithAliases(aliases []string) *ViewBuilder {
 	return b
 }
 
-func (b *ViewBuilder) WithEquipment(equipment view.Equipment) *ViewBuilder {
-	b.view.Equipment = equipment
-	return b
-}
-
 func (b *ViewBuilder) WithMuscles(muscles []view.MuscleGroup) *ViewBuilder {
 	b.view.MuscleGroup = muscles
 	return b
-}
-
-func (b *ViewBuilder) WithCategory(categories []view.Category) *ViewBuilder {
-	b.view.Category = categories
-	return b
-}
-
-func (cmd *BuildViewCommand) BuildEquipment(ctx context.Context, equipmentID *int) (view.Equipment, error) {
-	// Get the equipment info
-	if equipmentID == nil {
-		return view.Equipment{}, nil // not an error, exercise just doesn't use an equipment
-	}
-	e, err := read.Equipment.GetByID(ctx, *equipmentID)
-	if err != nil {
-		return view.Equipment{}, fmt.Errorf("failed to read equipment %d: %w", equipmentID, err)
-	}
-	exAttachments, err := read.Exercise.Attachment.GetByExerciseID(ctx, cmd.ExerciseID)
-	if err != nil {
-		return view.Equipment{}, fmt.Errorf("failed to read exercise attachments: %w", err)
-	}
-
-	var attachments []*view.Attachment
-	if len(exAttachments) != 0 {
-		for _, i := range exAttachments {
-			a, err := read.Attachment.GetByID(ctx, *i.AttachmentID)
-			if err != nil {
-				return view.Equipment{}, fmt.Errorf("failed to read attachment: %w", err)
-			}
-
-			attachment := &view.Attachment{
-				Name: a.Name,
-				Type: a.Type,
-			}
-
-			attachments = append(attachments, attachment)
-		}
-	}
-
-	eq := view.Equipment{
-		Name:        e.Name,
-		Description: *e.Description,
-		Type:        e.Type,
-		Attachment:  attachments,
-	}
-
-	return eq, nil
 }
 
 func (cmd *BuildViewCommand) BuildMuscle(ctx context.Context) ([]view.MuscleGroup, error) {
@@ -180,36 +116,6 @@ func (cmd *BuildViewCommand) BuildMuscle(ctx context.Context) ([]view.MuscleGrou
 		})
 	}
 	return muscleView, nil
-}
-
-func (cmd *BuildViewCommand) BuildCategory(ctx context.Context) ([]view.Category, error) {
-	categories, err := read.Exercise.Category.GetByExerciseID(ctx, cmd.ExerciseID)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read exercise categories: %w", err)
-	}
-
-	categoryView := []view.Category{}
-	if len(categories) == 0 {
-		return categoryView, nil
-	}
-
-	seen := make(map[string][]string)
-
-	for _, i := range categories {
-		c, err := read.Category.GetByID(ctx, i.CategoryID)
-		if err != nil {
-			return nil, fmt.Errorf("failed to read category: %w", err)
-		}
-		seen[c.Type] = append(seen[c.Type], c.Name)
-	}
-
-	for categoryType, categories := range seen {
-		categoryView = append(categoryView, view.Category{
-			Type: categoryType,
-			Name: categories,
-		})
-	}
-	return categoryView, nil
 }
 
 func (cmd *BuildViewCommand) BuildAlias(ctx context.Context) ([]string, error) {

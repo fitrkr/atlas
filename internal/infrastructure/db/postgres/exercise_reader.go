@@ -16,7 +16,7 @@ func newExerciseReader(db *sql.DB) *ExerciseReader {
 	return &ExerciseReader{db: db}
 }
 
-const GetExerciseByID = `SELECT id, name, description, difficulty, position, equipment_id, created_at, updated_at, deleted_at, purge_at FROM exercise WHERE id = $1`
+const GetExerciseByID = `SELECT id, name, description, position, created_at, updated_at, deleted_at, purge_at FROM exercise WHERE id = $1`
 
 func (r *ExerciseReader) GetByID(ctx context.Context, id int) (*exercise.Exercise, error) {
 	var row exercise.Exercise
@@ -25,9 +25,7 @@ func (r *ExerciseReader) GetByID(ctx context.Context, id int) (*exercise.Exercis
 		&row.ID,
 		&row.Name,
 		&row.Description,
-		&row.Difficulty,
 		&row.Position,
-		&row.EquipmentID,
 		&row.CreatedAt,
 		&row.UpdatedAt,
 		&row.DeletedAt,
@@ -42,7 +40,7 @@ func (r *ExerciseReader) GetByID(ctx context.Context, id int) (*exercise.Exercis
 	return &row, nil
 }
 
-const GetExerciseByName = `SELECT id, name, description, difficulty, position, equipment_id, created_at, updated_at, deleted_at, purge_at FROM exercise WHERE name = $1`
+const GetExerciseByName = `SELECT id, name, description, position, created_at, updated_at, deleted_at, purge_at FROM exercise WHERE name = $1`
 
 func (r *ExerciseReader) GetByName(ctx context.Context, name string) (*exercise.Exercise, error) {
 	var row exercise.Exercise
@@ -51,9 +49,7 @@ func (r *ExerciseReader) GetByName(ctx context.Context, name string) (*exercise.
 		&row.ID,
 		&row.Name,
 		&row.Description,
-		&row.Difficulty,
 		&row.Position,
-		&row.EquipmentID,
 		&row.CreatedAt,
 		&row.UpdatedAt,
 		&row.DeletedAt,
@@ -69,7 +65,7 @@ func (r *ExerciseReader) GetByName(ctx context.Context, name string) (*exercise.
 }
 
 const GetExercises = `
-	SELECT id, name, description, difficulty, position, equipment_id, created_at, updated_at, deleted_at, purge_at 	  FROM exercise 
+	SELECT id, name, description, position, created_at, updated_at, deleted_at, purge_at 	  FROM exercise 
 	WHERE deleted_at IS NULL
 	ORDER BY name
 	`
@@ -89,9 +85,7 @@ func (r *ExerciseReader) GetAll(ctx context.Context) ([]*exercise.Exercise, erro
 			&row.ID,
 			&row.Name,
 			&row.Description,
-			&row.Difficulty,
 			&row.Position,
-			&row.EquipmentID,
 			&row.CreatedAt,
 			&row.UpdatedAt,
 			&row.DeletedAt,

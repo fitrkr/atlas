@@ -18,15 +18,6 @@ var (
 
 	ErrExerciseMuscleNotFound  = errors.New("exercise muscle does not exist")
 	ErrDuplicateExerciseMuscle = errors.New("exercise muscle already exists")
-
-	ErrExerciseEquipmentNotFound  = errors.New("exercise equipment does not exist")
-	ErrDuplicateExerciseEquipment = errors.New("exercise equipment already exists")
-
-	ErrExerciseAttachmentNotFound  = errors.New("exercise attachment does not exist")
-	ErrDuplicateExerciseAttachment = errors.New("exercise attachment already exists")
-
-	ErrExerciseCategoryNotFound  = errors.New("exercise category does not exist")
-	ErrDuplicateExerciseCategory = errors.New("exercise category already exists")
 )
 
 type ExerciseWrite interface {
@@ -40,16 +31,6 @@ type ExerciseRead interface {
 	GetByName(ctx context.Context, name string) (*exercise.Exercise, error)
 }
 
-type ExerciseAttachmentWrite interface {
-	Add(ctx context.Context, attachments []exercise.ExerciseAttachment) error
-	Delete(ctx context.Context, ids []int) error
-}
-
-type ExerciseAttachmentRead interface {
-	GetByID(ctx context.Context, id int) (*exercise.ExerciseAttachment, error)
-	GetByExerciseID(ctx context.Context, exerciseID int) ([]*exercise.ExerciseAttachment, error)
-}
-
 type ExerciseMuscleWrite interface {
 	Add(ctx context.Context, muscles []exercise.ExerciseMuscle) error
 	Delete(ctx context.Context, ids []int) error
@@ -58,16 +39,6 @@ type ExerciseMuscleWrite interface {
 type ExerciseMuscleRead interface {
 	GetByID(ctx context.Context, id int) (*exercise.ExerciseMuscle, error)
 	GetByExerciseID(ctx context.Context, exerciseID int) ([]*exercise.ExerciseMuscle, error)
-}
-
-type ExerciseCategoryWrite interface {
-	Add(ctx context.Context, exerciseCategories []exercise.ExerciseCategory) error
-	Delete(ctx context.Context, ids []int) error
-}
-
-type ExerciseCategoryRead interface {
-	GetByID(ctx context.Context, id int) (*exercise.ExerciseCategory, error)
-	GetByExerciseID(ctx context.Context, exerciseID int) ([]*exercise.ExerciseCategory, error)
 }
 
 type ExerciseAliasWrite interface {
