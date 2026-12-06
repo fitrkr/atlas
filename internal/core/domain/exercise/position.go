@@ -34,11 +34,11 @@ func NewBodyPosition(position string) (Position, error) {
 		return PRONE, nil
 	case "supine":
 		return SUPINE, nil
-	case "side-lying":
+	case "sidelying":
 		return SIDELYING, nil
 	case "quadruped":
 		return QUADRUPED, nil
-	case "half-kneeling":
+	case "halfkneeling":
 		return HALFKNEELING, nil
 	case "inverted":
 		return INVERTED, nil
@@ -52,7 +52,7 @@ func NewBodyPosition(position string) (Position, error) {
 func (p Position) ToString() string {
 	switch p {
 	case HALFKNEELING:
-		return "half-kneeling"
+		return "halfkneeling"
 	case HANGING:
 		return "hanging"
 	case INVERTED:
@@ -64,7 +64,7 @@ func (p Position) ToString() string {
 	case QUADRUPED:
 		return "quadruped"
 	case SIDELYING:
-		return "side-lying"
+		return "sidelying"
 	case SITTING:
 		return "sitting"
 	case STANDING:

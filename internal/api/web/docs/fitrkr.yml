@@ -235,7 +235,7 @@ paths:
                 position:
                   type: string
                   example: "supine"
-                  enum: [standing, sitting, supine, prone, kneeling]
+                  enum: [standing, sitting, kneeling, halfkneeling, quadruped, prone, supine, sidelying, hanging, inverted]
                 aliases:
                   nullable: true
                   $ref: '#/components/schemas/CreateExerciseAlias'
@@ -302,7 +302,7 @@ paths:
                   type: string
                   nullable: true
                   example: "supine"
-                  enum: [standing, sitting, supine, prone, kneeling]
+                  enum: [standing, sitting, kneeling, halfkneeling, quadruped, prone, supine, sidelying, hanging, inverted]
                 aliases:
                   nullable: true
                   $ref: '#/components/schemas/UpdateExerciseAlias'
